@@ -96,6 +96,7 @@ require("projectrc").setup({
   width = 100,
   highlights = {},                  -- { ProjectRCAccent = { fg = "#a0c080" } }
   settings = {},                    -- extra settings, same shape as projectrc.schema
+                                    -- (`section` = a sub-heading inside the tab)
   keys = { edit = { "<CR>", "l" }, reset = "x", scope = "f", json = "e", trust = "T",
            next_tab = "<Tab>", prev_tab = "<S-Tab>", close = { "q", "<Esc>" } },
 })

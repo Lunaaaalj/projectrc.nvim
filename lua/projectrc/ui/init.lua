@@ -40,15 +40,27 @@ end
 ---------------------------------------------------------------------------
 -- Values
 
+local function scalar(x)
+  if type(x) == "table" then return vim.islist(x) and "[…]" or "{…}" end
+  return tostring(x)
+end
+
 local function show(v, s)
   if v == nil or v == "" then return "—" end
   if type(v) == "boolean" then return v and "on" or "off" end
-  if s.type == "json" then return #v .. (#v == 1 and " configuration" or " configurations") end
   if type(v) == "table" then
-    if vim.islist(v) then return table.concat(v, ", ") end
+    if next(v) == nil then return "—" end
+    if vim.islist(v) then
+      -- a JSON list (e.g. launch configurations) by its count; a list of strings inline
+      if s.type == "json" then
+        local item = s.item or "item"
+        return #v .. " " .. item .. (#v == 1 and "" or "s")
+      end
+      return table.concat(v, ", ")
+    end
     local keys = vim.tbl_keys(v)
     table.sort(keys)
-    return table.concat(vim.tbl_map(function(k) return k .. "=" .. tostring(v[k]) end, keys), " ")
+    return table.concat(vim.tbl_map(function(k) return k .. "=" .. scalar(v[k]) end, keys), " ")
   end
   return tostring(v)
 end
@@ -129,8 +141,14 @@ local function render()
   add({})
 
   ui.rows = {}
+  local section
   for _, s in ipairs(schema.list) do
     if s.tab == schema.tabs[ui.tab] then
+      if s.section and s.section ~= section then
+        if next(ui.rows) then add({}) end
+        add({ { "  " .. s.section, "ProjectRCTitle" } })
+      end
+      section = s.section
       local v, origin, mark, hl = describe(s)
       local scoped_out = ui.scope and not s.ft
       ui.rows[#lines + 1] = s
@@ -324,9 +342,17 @@ function M.open()
   ui.scope = nil
 
   local w = math.min(LABEL_W + VALUE_W + 36, config.options.width, vim.o.columns - 4)
+  -- the tallest tab: its rows, plus a heading and a blank line per section
   local most = 0
   for _, tab in ipairs(schema.tabs) do
-    local n = #vim.tbl_filter(function(s) return s.tab == tab end, schema.list)
+    local n, section = 0, nil
+    for _, s in ipairs(schema.list) do
+      if s.tab == tab then
+        n = n + 1
+        if s.section and s.section ~= section then n = n + 2 end
+        section = s.section
+      end
+    end
     most = math.max(most, n)
   end
   local h = math.min(most + 4, vim.o.lines - 6)
