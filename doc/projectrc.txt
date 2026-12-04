@@ -136,8 +136,11 @@ Debug (exec)
                                                             *projectrc-custom*
 Add settings with `setup({ settings = { ... } })`. Each needs `key`, `tab`,
 `type` (bool | int | string | enum | list | dict | json) and `label`;
-optional `desc`, `values` (enum), `ft`, `exec` and `inherited =
-fun(ctx) -> value, origin`. A new `tab` is added after the built-in ones.
+optional `desc`, `values` (enum), `ft`, `exec`, `section`, `item` (what an
+element of a `json` list is called in the float, "3 items") and `inherited =
+fun(ctx) -> value, origin`. A new `tab` is added after the built-in ones;
+settings of an existing tab are appended to it. `section` groups a long tab:
+consecutive settings with the same `section` sit under one heading.
 Read values with |projectrc.get()| and react to |ProjectRCChanged|.
 
 ==============================================================================

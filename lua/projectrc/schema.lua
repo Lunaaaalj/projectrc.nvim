@@ -3,6 +3,9 @@
 --
 --   key        dotted name; the JSON key (or the native file's key, see store)
 --   tab        UI tab
+--   section    optional sub-heading inside the tab; consecutive settings with
+--              the same section are grouped under one heading
+--   item       json lists: what an element is called in the float ("3 items")
 --   type       bool | int | string | enum | list | dict | json (free-form JSON)
 --   values     enum choices
 --   ft         may be overridden per filetype ("[cpp]": { ... })
@@ -116,6 +119,7 @@ M.list = {
 
   -- Debug -------------------------------------------------------------------
   { key = "debug.configurations", tab = "Debug", label = "Launch configurations", type = "json", exec = true,
+    item = "configuration",
     desc = "nvim-dap launch configs listed first when debugging: { name, program, args, cwd, env, type }. "
       .. "Paths are relative to the project; type defaults by filetype (codelldb / python).",
     inherited = function() return nil, "none" end },
